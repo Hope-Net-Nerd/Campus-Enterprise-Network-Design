@@ -47,7 +47,23 @@ Configured `SW-DIST-01` as a central VTP Server under the `ENTERPRISE_LAB` domai
 To mitigate potential VLAN hopping attacks, the default Native VLAN 1 was explicitly changed to a dedicated, non-routable transit lane (VLAN 10) across all 802.1Q trunk links. Access ports utilize Spanning-Tree PortFast to allow end-user devices to bypass standard STP listening/learning states and acquire IP allocations instantly.
 
 ---
+## 🧪 Verification & Proof of Concept (DHCP Validation)
 
+To prove the integrity of the routing logic, trunk paths, and centralized DHCP provisioning, the infrastructure can be dynamically tested by introducing a raw end-user host into any access zone.
+
+### Step-by-Step Validation Procedure:
+1. **Connect a Host:** Add a standard PC into the Packet Tracer workspace.
+2. **Link to an Access Switch:** Connect the PC via a straight-through cable to an available access port on `SW-ACC-FLOOR1` (e.g., interface `Fa0/10`).
+3. **⏩ Fast-Forward Time:** Immediately click the **Fast Forward Time** button (or press `Alt + D` / `Ctrl + Shift + D` in Packet Tracer) a few times. 
+   * *Why?* This forces the switch port to instantly bypass the 30-second Spanning Tree Protocol (STP) listening/learning loop-prevention states, changing the link light from amber to green.
+4. **Toggle DHCP:** Open the PC's IP Configuration dashboard and switch the assignment setting from *Static* to *DHCP*.
+
+### Expected Output & Results:
+Once the link transitions to an active forwarding state, the host will successfully pull an automated configuration from the **SW-ACC-FLOOR1** pool.
+
+> 💡 **Engineering Note on PortFast:** To permanently eliminate this manual delay on production networks, edge ports facing end-user devices should have `spanning-tree portfast` enabled globally. This configuration has been included in the provided access switch scripts to ensure immediate transition to the forwarding state.
+
+---
 ## 📂 Repository Contents
 * `/configs`: Directory containing production-ready Cisco IOS text configurations for each independent asset.
 * `network_topology.pkt`: Complete Cisco Packet Tracer lab environment file.
