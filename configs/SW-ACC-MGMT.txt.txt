@@ -1,0 +1,41 @@
+! =======================================================
+! HOSTNAME & VTP CLIENT SETTINGS
+! =======================================================
+hostname SW-ACC-MGMT
+!
+vtp mode client
+vtp domain ENTERPRISE_LAB
+vtp password CiscoPass123
+
+! =======================================================
+! ETHERCHANNEL LINK (To SW-DIST-01)
+! =======================================================
+interface range FastEthernet0/5 - 6
+ switchport mode trunk
+ switchport trunk native vlan 10
+ channel-group 3 mode active
+ no shutdown
+!
+interface port-channel 3
+ switchport mode trunk
+ switchport trunk native vlan 10
+
+! =======================================================
+! ACCESS PORTS 
+! =======================================================
+interface range FastEthernet0/1 - 4 , FastEthernet0/7 - 24
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+
+! =======================================================
+! MANAGEMENT INT & GATEWAY
+! =======================================================
+interface vlan 40
+ ip address 172.168.13.139 255.255.255.192
+ no shutdown
+!
+ip default-gateway 172.168.13.129
+!
+end

@@ -1,0 +1,62 @@
+! =======================================================
+! HOSTNAME & GLOBAL SETTINGS
+! =======================================================
+hostname RTR-CORE-GWAY
+no ip domain-lookup
+
+! =======================================================
+! DHCP EXCLUDED ADDRESSES (Preserving .1 - .10)
+! =======================================================
+ip dhcp excluded-address 172.168.12.1 172.168.12.10
+ip dhcp excluded-address 172.168.12.129 172.168.12.139
+ip dhcp excluded-address 172.168.13.1 172.168.13.10
+ip dhcp excluded-address 172.168.13.129 172.168.13.139
+
+! =======================================================
+! DHCP POOLS
+! =======================================================
+ip dhcp pool SW-DIST-01
+ network 172.168.12.0 255.255.255.128
+ default-router 172.168.12.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool SW-ACC-FLOOR1
+ network 172.168.12.128 255.255.255.128
+ default-router 172.168.12.129
+ dns-server 8.8.8.8
+!
+ip dhcp pool SW-ACC-FLOOR2
+ network 172.168.13.0 255.255.255.128
+ default-router 172.168.13.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool SW-ACC-MGMT
+ network 172.168.13.128 255.255.255.192
+ default-router 172.168.13.129
+ dns-server 8.8.8.8
+
+! =======================================================
+! INTERFACES & ROUTER-ON-A-STICK SUBINTERFACES
+! =======================================================
+interface GigabitEthernet0/0/0
+ no shutdown
+!
+interface GigabitEthernet0/0/0.10
+ encapsulation dot1Q 10
+ ip address 172.168.12.1 255.255.255.128
+!
+interface GigabitEthernet0/0/0.20
+ encapsulation dot1Q 20
+ ip address 172.168.12.129 255.255.255.128
+!
+interface GigabitEthernet0/0/0.30
+ encapsulation dot1Q 30
+ ip address 172.168.13.1 255.255.255.128
+!
+interface GigabitEthernet0/0/0.40
+ encapsulation dot1Q 40
+ ip address 172.168.13.129 255.255.255.192
+!
+end
+
+copy running-config startup-config

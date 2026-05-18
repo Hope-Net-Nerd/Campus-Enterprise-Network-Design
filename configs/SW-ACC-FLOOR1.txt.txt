@@ -1,0 +1,42 @@
+! =======================================================
+! HOSTNAME & VTP CLIENT SETTINGS
+! =======================================================
+hostname SW-ACC-FLOOR1
+!
+vtp mode client
+vtp domain ENTERPRISE_LAB
+vtp password CiscoPass123
+
+! =======================================================
+! ETHERCHANNEL UPLINK (To SW-DIST-01)
+! =======================================================
+interface range FastEthernet0/1 - 2
+ switchport mode trunk
+ switchport trunk native vlan 10
+ channel-group 1 mode active
+ no shutdown
+!
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 10
+
+! =======================================================
+! ACCESS PORTS (User Zone A)
+! =======================================================
+interface range FastEthernet0/3 - 24
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+
+! =======================================================
+! MANAGEMENT INT & GATEWAY
+! =======================================================
+interface vlan 20
+ ip address 172.168.12.130 255.255.255.128
+ no shutdown
+!
+ip default-gateway 172.168.12.129
+!
+end
+copy running-config startup-config

@@ -1,0 +1,75 @@
+! =======================================================
+! HOSTNAME & VTP SERVER SELECTION
+! =======================================================
+hostname SW-DIST-01
+!
+vtp mode server
+vtp domain ENTERPRISE_LAB
+vtp password CiscoPass123
+vtp version 2
+
+! =======================================================
+! VLAN CREATION
+! =======================================================
+vlan 10
+ name VLAN10_NATIVE_TRANSIT
+vlan 20
+ name VLAN20_USER_ZONE_A
+vlan 30
+ name VLAN30_USER_ZONE_B
+vlan 40
+ name VLAN40_INFRA_MGMT
+exit
+
+! =======================================================
+! LAYER 2 TRUNK INTERFACE (Link to Router)
+! =======================================================
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 10
+ switchport trunk allowed vlan 10,20,30,40
+ no shutdown
+
+! =======================================================
+! ETHERCHANNEL & TRUNK BUNDLES
+! =======================================================
+interface range FastEthernet0/1 - 2
+ switchport mode trunk
+ switchport trunk native vlan 10
+ channel-group 1 mode active
+ no shutdown
+!
+interface range FastEthernet0/3 - 4
+ switchport mode trunk
+ switchport trunk native vlan 10
+ channel-group 2 mode active
+ no shutdown
+!
+interface range FastEthernet0/5 - 6
+ switchport mode trunk
+ switchport trunk native vlan 10
+ channel-group 3 mode active
+ no shutdown
+
+! =======================================================
+! LOGICAL PORT-CHANNELS
+! =======================================================
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 10
+!
+interface port-channel 2
+ switchport mode trunk
+ switchport trunk native vlan 10
+!
+interface port-channel 3
+ switchport mode trunk
+ switchport trunk native vlan 10
+
+! =======================================================
+! MANAGEMENT GATEWAY
+! =======================================================
+ip default-gateway 172.168.12.1
+!
+end
+copy running-config startup-config
